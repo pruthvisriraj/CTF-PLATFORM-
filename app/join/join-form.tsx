@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Users, ArrowRight } from "lucide-react";
 import { lookupEvent, joinTeam, type LookupState, type JoinState } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -26,8 +26,8 @@ function Pending({ label, pendingLabel }: { label: string; pendingLabel: string 
 }
 
 export function JoinForm() {
-  const [lookup, lookupAction] = useFormState(lookupEvent, initialLookup);
-  const [join, joinAction] = useFormState(joinTeam, initialJoin);
+  const [lookup, lookupAction] = useActionState(lookupEvent, initialLookup);
+  const [join, joinAction] = useActionState(joinTeam, initialJoin);
   const [selected, setSelected] = useState<string>("");
   const [newTeam, setNewTeam] = useState("");
 

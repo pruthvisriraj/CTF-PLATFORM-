@@ -14,25 +14,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
-export default async function PlayPage({ params }: { params: { eventId: string } }) {
-  const m = await getEventMembership(params.eventId);
+export default async function PlayPage({ params }: { params: Promise<{ eventId: string }> }) {
+  const { eventId } = await params;
+  const m = await getEventMembership(eventId);
   if (!m) redirect("/join");
-  if (m.role === "facilitator") redirect(`/facilitator/${params.eventId}`);
+  if (m.role === "facilitator") redirect(`/facilitator/${eventId}`);
 
-  const supabase = createClient();
-  const { data: event } = await supabase.from("events").select("id, name, status, scenario_id").eq("id", params.eventId).maybeSingle();
+  const supabase = await createClient();
+  const { data: event } = await supabase.from("events").select("id, name, status, scenario_id").eq("id", eventId).maybeSingle();
   if (!event) notFound();
   const [{ data: scenario }, { data: injectsRaw }, { data: team }, { data: total }, standings, { data: ann }] =
     await Promise.all([
       supabase.from("scenarios").select("title, description").eq("id", event.scenario_id).maybeSingle(),
-      supabase.rpc("get_my_injects", { p_event_id: params.eventId }),
+      supabase.rpc("get_my_injects", { p_event_id: eventId }),
       supabase.from("teams").select("id, name, score").eq("id", m.teamId!).maybeSingle(),
-      supabase.rpc("event_inject_count", { p_event_id: params.eventId }),
-      loadStandings(supabase, params.eventId),
+      supabase.rpc("event_inject_count", { p_event_id: eventId }),
+      loadStandings(supabase, eventId),
       supabase
         .from("announcements")
         .select("id, message, created_at")
-        .eq("event_id", params.eventId)
+        .eq("event_id", eventId)
         .order("created_at", { ascending: false })
         .limit(3),
     ]);

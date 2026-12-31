@@ -7,13 +7,14 @@ import { Dashboard, type TeamStatus } from "@/components/facilitator/dashboard";
 
 export const dynamic = "force-dynamic";
 
-export default async function FacilitatorPage({ params }: { params: { eventId: string } }) {
-  const m = await getEventMembership(params.eventId);
-  if (!m) redirect("/login?next=" + encodeURIComponent(`/facilitator/${params.eventId}`));
-  if (m.role !== "facilitator") redirect(`/play/${params.eventId}`);
+export default async function FacilitatorPage({ params }: { params: Promise<{ eventId: string }> }) {
+  const { eventId } = await params;
+  const m = await getEventMembership(eventId);
+  if (!m) redirect("/login?next=" + encodeURIComponent(`/facilitator/${eventId}`));
+  if (m.role !== "facilitator") redirect(`/play/${eventId}`);
 
   const db = createServiceClient();
-  const { data: event } = await db.from("events").select("id, name, status, join_code, started_at, scenario_id").eq("id", params.eventId).maybeSingle();
+  const { data: event } = await db.from("events").select("id, name, status, join_code, started_at, scenario_id").eq("id", eventId).maybeSingle();
   if (!event) notFound();
 
   const [{ data: injects }, { data: teams }, { data: progress }, { data: subs }, { data: ann }, standings] = await Promise.all([

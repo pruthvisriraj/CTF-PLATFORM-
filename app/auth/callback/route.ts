@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const nextParam = searchParams.get("next") ?? "/join";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/join";
 
-  const supabase = createClient();
+  const supabase = await createClient();
   let ok = false;
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);

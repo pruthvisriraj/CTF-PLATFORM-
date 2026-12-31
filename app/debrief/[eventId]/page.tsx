@@ -12,15 +12,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export const dynamic = "force-dynamic";
 
-export default async function DebriefPage({ params }: { params: { eventId: string } }) {
-  const m = await getEventMembership(params.eventId);
+export default async function DebriefPage({ params }: { params: Promise<{ eventId: string }> }) {
+  const { eventId } = await params;
+  const m = await getEventMembership(eventId);
   if (!m) redirect("/join");
 
   const db = createServiceClient();
   const { data: event } = await db
     .from("events")
     .select("id, name, status, started_at, ended_at, scenario_id")
-    .eq("id", params.eventId)
+    .eq("id", eventId)
     .maybeSingle();
   if (!event) notFound();
 

@@ -5,9 +5,9 @@ import { headers } from "next/headers";
  * Vercel preview deployments return to themselves. Falls back to
  * NEXT_PUBLIC_SITE_URL, then localhost.
  */
-export function getSiteUrl(): string {
+export async function getSiteUrl(): Promise<string> {
   try {
-    const h = headers();
+    const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");
     if (host) {
       const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
