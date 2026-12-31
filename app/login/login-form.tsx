@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Mail } from "lucide-react";
 import { sendMagicLink, type LoginState } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ function SubmitButton() {
 }
 
 export function LoginForm({ next }: { next: string }) {
-  const [state, action] = useFormState(sendMagicLink, initial);
+  const [state, action] = useActionState(sendMagicLink, initial);
   return (
     <Card>
       <CardHeader>

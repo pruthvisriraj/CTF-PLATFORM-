@@ -7,14 +7,15 @@ import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
 
-export default async function LeaderboardPage({ params }: { params: { eventId: string } }) {
-  const m = await getEventMembership(params.eventId);
+export default async function LeaderboardPage({ params }: { params: Promise<{ eventId: string }> }) {
+  const { eventId } = await params;
+  const m = await getEventMembership(eventId);
   if (!m) redirect("/join");
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: event }, standings, { data: total }] = await Promise.all([
-    supabase.from("events").select("id, name, status").eq("id", params.eventId).maybeSingle(),
-    loadStandings(supabase, params.eventId),
-    supabase.rpc("event_inject_count", { p_event_id: params.eventId }),
+    supabase.from("events").select("id, name, status").eq("id", eventId).maybeSingle(),
+    loadStandings(supabase, eventId),
+    supabase.rpc("event_inject_count", { p_event_id: eventId }),
   ]);
   if (!event) notFound();
 

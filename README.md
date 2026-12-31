@@ -7,7 +7,7 @@ award points. A facilitator monitors live and broadcasts announcements. A
 debrief summarizes performance.
 
 ## Stack
-Next.js 14 (App Router), TypeScript strict, Tailwind + shadcn-style UI,
+Next.js 15 (App Router), TypeScript strict, Tailwind + shadcn-style UI,
 Supabase (Postgres, Auth, Realtime) via `@supabase/ssr`, Vitest, Vercel.
 
 ## Quick start

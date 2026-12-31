@@ -12,7 +12,7 @@ export interface LookupState {
 export async function lookupEvent(_prev: LookupState, formData: FormData): Promise<LookupState> {
   const code = String(formData.get("code") ?? "").trim().toUpperCase();
   if (!code) return { code, error: "Enter a join code.", event: null };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.rpc("lookup_event", { p_code: code });
   if (error) return { code, error: error.message, event: null };
   const row = Array.isArray(data) ? data[0] : data;
@@ -38,7 +38,7 @@ export async function joinTeam(_prev: JoinState, formData: FormData): Promise<Jo
   const code = String(formData.get("code") ?? "").trim();
   const teamName = String(formData.get("team") ?? "").trim();
   if (!teamName) return { error: "Pick a team or enter a new team name." };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.rpc("join_event", { p_code: code, p_team_name: teamName });
   if (error) return { error: error.message };
   redirect(`/play/${data as string}`);

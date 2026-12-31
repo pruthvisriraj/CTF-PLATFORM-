@@ -2,12 +2,13 @@ import { redirect } from "next/navigation";
 import { getIdentity } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
-export default async function LoginPage({ searchParams }: { searchParams: { next?: string } }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
   const id = await getIdentity();
-  if (id) redirect(searchParams.next && searchParams.next.startsWith("/") ? searchParams.next : "/join");
+  if (id) redirect(next && next.startsWith("/") ? next : "/join");
   return (
     <div className="container max-w-md py-12">
-      <LoginForm next={searchParams.next ?? "/join"} />
+      <LoginForm next={next ?? "/join"} />
     </div>
   );
 }

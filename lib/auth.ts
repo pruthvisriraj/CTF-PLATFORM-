@@ -18,7 +18,7 @@ export interface EventMembership extends Identity {
 }
 
 export async function getIdentity(): Promise<Identity | null> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

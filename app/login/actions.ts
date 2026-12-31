@@ -15,10 +15,10 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
     return { ok: false, message: "Enter a valid email address." };
   }
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/join";
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${getSiteUrl()}/auth/callback?next=${encodeURIComponent(safeNext)}` },
+    options: { emailRedirectTo: `${await getSiteUrl()}/auth/callback?next=${encodeURIComponent(safeNext)}` },
   });
   if (error) return { ok: false, message: error.message };
   return { ok: true, message: `Magic link sent to ${email}. Open it on this device to sign in.` };
